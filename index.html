@@ -1,0 +1,2458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thamra Tech - مبيدات الأكاروسية ومبيدات الديدان الخيطية</title>
+    
+    <!-- مكتبات خارجية -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2e7d32;
+            --primary-light: #60ad5e;
+            --primary-dark: #005005;
+            --secondary-color: #8bc34a;
+            --accent-color: #ff9800;
+            --text-color: #333;
+            --light-bg: #f5f9f5;
+            --white: #ffffff;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            color: var(--text-color);
+            background-color: var(--light-bg);
+            overflow-x: hidden;
+        }
+        
+        /* الخلفية ثلاثية الأبعاد */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* رأس الصفحة */
+        header {
+            text-align: center;
+            padding: 40px 0;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border-radius: 15px;
+            color: var(--white);
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+            animation: pulse 4s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.2); opacity: 0.2; }
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .logo i {
+            font-size: 48px;
+            color: var(--secondary-color);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        /* قائمة التنقل */
+        nav {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .nav-tab {
+            padding: 12px 25px;
+            background: var(--white);
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-tab:hover {
+            background: var(--primary-light);
+            color: var(--white);
+        }
+        
+        .nav-tab.active {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+        
+        /* بطاقة المحتوى */
+        .content-card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+        
+        .content-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* صفحة المحتوى */
+        .content-page {
+            display: none;
+        }
+        
+        .content-page.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* تصميم المحتوى */
+        .chapter {
+            margin-bottom: 40px;
+        }
+        
+        .chapter-title {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .subsection {
+            margin-bottom: 20px;
+            padding-right: 20px;
+        }
+        
+        .subsection-title {
+            font-size: 1.2rem;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+        
+        p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        .highlight {
+            background: rgba(139, 195, 74, 0.2);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        
+        .practical-value {
+            background: var(--light-bg);
+            border-right: 4px solid var(--secondary-color);
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+        }
+        
+        .practical-value-title {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* الجداول */
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        
+        .custom-table th, .custom-table td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .custom-table th {
+            background: var(--primary-color);
+            color: var(--white);
+            font-weight: bold;
+        }
+        
+        .custom-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .custom-table tr:nth-child(even) {
+            background: rgba(245, 249, 245, 0.5);
+        }
+        
+        /* القوائم */
+        .custom-list {
+            list-style-type: none;
+            padding-right: 20px;
+            margin: 15px 0;
+        }
+        
+        .custom-list li {
+            position: relative;
+            padding: 8px 0 8px 25px;
+            margin-bottom: 8px;
+        }
+        
+        .custom-list li::before {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: -30px;
+            color: var(--secondary-color);
+        }
+        
+        .numbered-list {
+            counter-reset: item;
+            list-style-type: none;
+            padding-right: 20px;
+            margin: 15px 0;
+        }
+        
+        .numbered-list li {
+            position: relative;
+            padding: 8px 0 8px 40px;
+            margin-bottom: 8px;
+            counter-increment: item;
+        }
+        
+        .numbered-list li::before {
+            content: counter(item);
+            position: absolute;
+            right: -40px;
+            width: 30px;
+            height: 30px;
+            background: var(--secondary-color);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        /* البطاقات التفاعلية */
+        .interactive-card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .interactive-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .interactive-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--secondary-color);
+            transition: width 0.3s ease;
+        }
+        
+        .interactive-card:hover::before {
+            width: 100%;
+            opacity: 0.1;
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-content {
+            color: var(--text-color);
+        }
+        
+        .card-icon {
+            font-size: 2rem;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+        
+        /* الأكورديون */
+        .accordion {
+            margin-bottom: 20px;
+        }
+        
+        .accordion-item {
+            background: var(--white);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .accordion-header {
+            padding: 15px 20px;
+            background: var(--primary-color);
+            color: var(--white);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+        
+        .accordion-header:hover {
+            background: var(--primary-dark);
+        }
+        
+        .accordion-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .accordion-item.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .accordion-item.active .accordion-content {
+            max-height: 1000px;
+        }
+        
+        .accordion-body {
+            padding: 20px;
+        }
+        
+        /* الإحصائيات التفاعلية */
+        .stats-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .stat-card {
+            flex: 1;
+            min-width: 200px;
+            background: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: var(--text-color);
+        }
+        
+        .stat-icon {
+            font-size: 2rem;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+        
+        /* الرسم البياني */
+        .chart-container {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin: 20px 0;
+            height: 400px;
+        }
+        
+        /* زر البدء */
+        .start-btn {
+            display: block;
+            width: 250px;
+            margin: 40px auto;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            color: var(--white);
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+            text-align: center;
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+        }
+        
+        /* صفحة الاختبار */
+        .quiz-container {
+            display: none;
+        }
+        
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--primary-color);
+            color: var(--white);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+        }
+        
+        .progress-container {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .question-container {
+            margin-bottom: 30px;
+        }
+        
+        .question {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--light-bg);
+            border-radius: 10px;
+            border-right: 5px solid var(--primary-color);
+        }
+        
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .option {
+            padding: 15px 20px;
+            background: var(--white);
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            border-color: var(--primary-color);
+            background: rgba(46, 125, 50, 0.05);
+        }
+        
+        .option.selected {
+            border-color: var(--primary-color);
+            background: rgba(46, 125, 50, 0.1);
+        }
+        
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            background: var(--primary-color);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 15px;
+            font-weight: bold;
+        }
+        
+        .quiz-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .nav-btn {
+            padding: 12px 25px;
+            background: var(--primary-color);
+            color: var(--white);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-btn:hover {
+            background: var(--primary-dark);
+        }
+        
+        .nav-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .submit-btn {
+            background: var(--accent-color);
+            margin: 30px auto;
+            display: block;
+        }
+        
+        .submit-btn:hover {
+            background: #e68900;
+        }
+        
+        /* صفحة النتائج */
+        .results-container {
+            display: none;
+            text-align: center;
+        }
+        
+        .results-header {
+            margin-bottom: 30px;
+        }
+        
+        .results-title {
+            font-size: 2.2rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .score {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .score.pass {
+            color: var(--primary-color);
+        }
+        
+        .score.fail {
+            color: #e53935;
+        }
+        
+        .results-details {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .result-item {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            min-width: 200px;
+        }
+        
+        .result-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .result-value.correct {
+            color: var(--primary-color);
+        }
+        
+        .result-value.incorrect {
+            color: #e53935;
+        }
+        
+        .result-label {
+            color: #666;
+        }
+        
+        .review-container {
+            margin-top: 40px;
+            text-align: right;
+        }
+        
+        .review-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .review-item {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+        }
+        
+        .review-question {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .review-options {
+            margin-bottom: 15px;
+        }
+        
+        .review-option {
+            padding: 8px 15px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+        }
+        
+        .review-option.user-answer {
+            background: rgba(229, 57, 53, 0.1);
+            border-right: 3px solid #e53935;
+        }
+        
+        .review-option.correct-answer {
+            background: rgba(46, 125, 50, 0.1);
+            border-right: 3px solid var(--primary-color);
+        }
+        
+        .review-explanation {
+            background: var(--light-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        .restart-btn {
+            margin-top: 30px;
+            background: var(--primary-color);
+        }
+        
+        /* تصميم متجاوب */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .quiz-header {
+                flex-direction: column;
+            }
+            
+            .progress-container {
+                width: 100%;
+            }
+            
+            .results-details {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .custom-table {
+                font-size: 0.9rem;
+            }
+            
+            .custom-table th, .custom-table td {
+                padding: 10px;
+            }
+            
+            .stats-container {
+                flex-direction: column;
+            }
+        }
+        
+        /* تأثيرات الحركة */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        /* تأثيرات ثلاثية الأبعاد للبطاقات */
+        .card-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+        }
+        
+        .card-3d:hover {
+            transform: rotateY(5deg);
+        }
+        
+        /* زر التمرير للأعلى */
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--primary-color);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 1000;
+        }
+        
+        .scroll-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .scroll-top:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* الأيقونات المتحركة */
+        .animated-icon {
+            display: inline-block;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+                        .articles:hover{
+            color: #e0e0e0;
+        }
+        .articles a:hover{
+            color: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <!-- الخلفية ثلاثية الأبعاد -->
+    <canvas id="bg-canvas"></canvas>
+    
+    <div class="container">
+        <!-- رأس الصفحة -->
+        <header class="card-3d">
+            <div class="logo">
+                <i class="fas fa-bug"></i>
+                <h1>Thamra Tech</h1>
+            </div>
+            <p style="text-align: center !important;" class="subtitle">أهمية المبيدات الأكاروسية ومبيدات الديدان الخيطية ودورهما العملي للمهندس الزراعي في الحقل</p>
+            <p style="text-align: center !important; font-weight: bold;" class="subtitle">Made By Ahmed Tawheed</p>
+        </header>
+        
+        <!-- قائمة التنقل -->
+        <nav>
+            <div class="nav-tab active" onclick="showPage('home')">
+                <i class="fas fa-home"></i> الرئيسية
+            </div>
+            <div class="nav-tab" onclick="showPage('content')">
+                <i class="fas fa-book"></i> المحتوى العلمي
+            </div>
+            <div class="nav-tab" onclick="showPage('quiz')">
+                <i class="fas fa-question-circle"></i> الاختبار
+            </div>
+            <div style="text-decoration: none; color: #005005; transition: 0.3s linear;" class="nav-tab articles">
+              <a style="text-decoration: none; color: #84ff00; transition: 0.3s linear;" href="https://ahmadtawheed.github.io/Library-of-agricultural-articles-thamra/"> <i class="fas fa-paperclip"></i> مقالات </a> 
+            </div>
+        </nav>
+        
+        <!-- الصفحة الرئيسية -->
+        <div id="home-page" class="content-page active">
+            <div class="content-card fade-in">
+                <h2>مرحباً بك في منصة Thamra Tech</h2>
+                <p style="margin: 20px 0; line-height: 1.8; font-size: 1.1rem;">
+                    يواجه المهندس الزراعي في الحقل تحديات متعددة لضمان إنتاجية عالية ومستدامة للمحاصيل. وفي ظل التطورات الزراعية الحديثة،
+                    لم يعد الاعتماد على المكافحة الكيميائية كحل وحيد هو الخيار الأمثل. بل أصبح من الضروري تبني نهج شامل يُعرف بـ "الإدارة المتكاملة للآفات" (IPM).
+                </p>
+                <p style="margin: 20px 0; line-height: 1.8; font-size: 1.1rem;">
+                    يُعد هذا النهج بمثابة إطار عمل يجمع بين مختلف استراتيجيات المكافحة، بما في ذلك الأساليب الوقائية، والزراعية، والحيوية، والكيميائية،
+                    مما يتيح للمهندس الزراعي اتخاذ قرارات مدروسة ومسؤولة.
+                </p>
+                
+                <!-- الإحصائيات التفاعلية -->
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-percentage"></i></div>
+                        <div class="stat-value">12.3%</div>
+                        <div class="stat-label">خسائر المحاصيل العالمية بسبب الديدان الخيطية</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-bug"></i></div>
+                        <div class="stat-value">100+</div>
+                        <div class="stat-label">نوع من الأكاروسات تصيب الحبوب المخزونة</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-leaf"></i></div>
+                        <div class="stat-value">IPM</div>
+                        <div class="stat-label">الإدارة المتكاملة للآفات كإطار عمل</div>
+                    </div>
+                </div>
+                
+                <!-- الرسم البياني -->
+                <div class="chart-container">
+                    <canvas id="pestsChart"></canvas>
+                </div>
+                
+                <div style="background: var(--light-bg); padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h3 style="color: var(--primary-color); margin-bottom: 10px;">ماذا نقدم في منصة Thamra Tech؟</h3>
+                    <ul class="custom-list">
+                        <li>فهم عميق لمبيدات الأكاروسية (المبيدات العنكبوتية)</li>
+                        <li>دراسة شاملة لمبيدات الديدان الخيطية (النيماتودا)</li>
+                        <li>استراتيجيات الإدارة المتكاملة للآفات</li>
+                        <li>طرق المكافحة الوقائية والزراعية</li>
+                        <li>المكافحة الحيوية والفيزيائية</li>
+                        <li>قواعد ذهبية للمهندس الزراعي في الحقل</li>
+                    </ul>
+                </div>
+                <div style="display: flex; justify-content: center; gap: 20px; margin-top: 30px; flex-wrap: wrap;">
+                    <button class="start-btn" onclick="showPage('content')">
+                        <i class="fas fa-book-open"></i> استعراض المحتوى
+                    </button>
+                    <button class="start-btn" onclick="showPage('quiz')">
+                        <i class="fas fa-play"></i> بدء الاختبار
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- صفحة المحتوى العلمي -->
+        <div id="content-page" class="content-page">
+            <!-- مقدمة: الإدارة المتكاملة للآفات كإطار عمل للمهندس الزراعي -->
+            <div class="content-card fade-in">
+                <h2 class="chapter-title">
+                    <i class="fas fa-chess-board"></i> مقدمة: الإدارة المتكاملة للآفات كإطار عمل للمهندس الزراعي
+                </h2>
+                
+                <p>
+                    يواجه المهندس الزراعي في الحقل تحديات متعددة لضمان إنتاجية عالية ومستدامة للمحاصيل. وفي ظل التطورات الزراعية الحديثة،
+                    لم يعد الاعتماد على المكافحة الكيميائية كحل وحيد هو الخيار الأمثل. بل أصبح من الضروري تبني نهج شامل يُعرف بـ "الإدارة المتكاملة للآفات" (IPM).
+                </p>
+                
+                <div class="practical-value">
+                    <div class="practical-value-title">
+                        <i class="fas fa-lightbulb"></i> مفهوم الإدارة المتكاملة للآفات (IPM)
+                    </div>
+                    <p>
+                        يُعد هذا النهج بمثابة إطار عمل يجمع بين مختلف استراتيجيات المكافحة، بما في ذلك الأساليب الوقائية، والزراعية، والحيوية، والكيميائية،
+                        مما يتيح للمهندس الزراعي اتخاذ قرارات مدروسة ومسؤولة.
+                    </p>
+                </div>
+                
+                <p>
+                    إن الاعتماد المفرط وغير المدروس على المبيدات الكيميائية يمكن أن يسبب مشاكل خطيرة، حيث يؤدي في كثير من الأحيان إلى ظهور سلالات من الآفات مقاومة للمبيدات.
+                    كما أن هذه المبيدات لا تميز بين الآفات والكائنات الحية النافعة، مما يؤدي إلى تدمير الأعداء الحيوية الطبيعية.
+                </p>
+                
+                <p>
+                    وعندما تُقتل هذه الأعداء الطبيعية، تعود الآفة المستهدفة لتتكاثر بأعداد أكبر بعد فترة وجيزة من الرش، مما يتطلب المزيد من التدخل الكيميائي ويؤدي إلى حلقة مفرغة من المشاكل.
+                </p>
+                
+                <div class="practical-value">
+                    <div class="practical-value-title">
+                        <i class="fas fa-lightbulb"></i> دور المهندس الزراعي
+                    </div>
+                    <p>
+                        بناءً على ذلك، لم تعد المعرفة بخصائص المبيد مجرد معلومة إضافية، بل أصبحت ضرورة حتمية للمهندس الزراعي لكسر هذه الحلقة وضمان استدامة الإنتاج.
+                        إن دور المهندس الزراعي يتجاوز مجرد تطبيق المبيدات؛ فهو صانع قرار يعتمد على المراقبة الدورية والتشخيص الدقيق لاختيار الأداة المناسبة في الوقت المناسب.
+                    </p>
+                </div>
+                
+                <!-- البطاقات التفاعلية -->
+                <div class="stats-container">
+                    <div class="interactive-card" onclick="showSection('acaricides')">
+                        <div class="card-icon"><i class="fas fa-spider"></i></div>
+                        <div class="card-title">مبيدات الأكاروسية</div>
+                        <div class="card-content">المبيدات العنكبوتية وطرق المكافحة</div>
+                    </div>
+                    <div class="interactive-card" onclick="showSection('nematicides')">
+                        <div class="card-icon"><i class="fas fa-bacteria"></i></div>
+                        <div class="card-title">مبيدات الديدان الخيطية</div>
+                        <div class="card-content">النيماتودا واستراتيجيات المكافحة</div>
+                    </div>
+                    <div class="interactive-card" onclick="showSection('golden-rules')">
+                        <div class="card-icon"><i class="fas fa-gavel"></i></div>
+                        <div class="card-title">القواعد الذهبية</div>
+                        <div class="card-content">للمهندس الزراعي في الحقل</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- الجزء الأول: مبيدات الأكاروسات (المبيدات العنكبوتية) -->
+            <div class="content-card fade-in" id="acaricides">
+                <h2 class="chapter-title">
+                    <i class="fas fa-spider"></i> الجزء الأول: مبيدات الأكاروسات (المبيدات العنكبوتية)
+                </h2>
+                
+                <p>
+                    تُعرف الأكاروسات بأنها آفات زراعية خطيرة تنتمي إلى مفصليات الأرجل. وعلى الرغم من صغر حجمها، فإنها تسبب أضراراً اقتصادية كبيرة تؤثر على جودة المحاصيل وإنتاجيتها،
+                    كما تمتد أضرارها إلى الصحة العامة والمواد المخزونة.
+                </p>
+                
+                <!-- الأضرار الاقتصادية للأكاروسات -->
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-exclamation-triangle"></i> الأضرار الاقتصادية للأكاروسات
+                    </h3>
+                    
+                    <!-- الأكورديون -->
+                    <div class="accordion">
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>أضرار على النباتات</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-body">
+                                    <div class="subsection">
+                                        <h4 class="subsection-title">الأضرار المباشرة:</h4>
+                                        <p>
+                                            تتغذى الأكاروسات على عصارة النبات عن طريق ثقب أنسجة الأوراق والسيقان، مما يسبب ظهور بقع صفراء أو برونزية على الأوراق.
+                                            مع اشتداد الإصابة، تتسع هذه البقع وتتحد لتغطي الورقة بالكامل، مما يؤدي إلى جفافها وسقوطها.
+                                        </p>
+                                        <p>
+                                            هذا الضرر المباشر يقلل من مساحة الأوراق التي تقوم بعملية التمثيل الضوئي، مما يؤثر سلبًا على نمو النبات ويخفض الإنتاجية بشكل ملحوظ، وقد يؤدي إلى تشوه الثمار.
+                                            من الأمثلة الشائعة لهذه الآفة العنكبوت الأحمر العادي (Tetranychus urticae).
+                                        </p>
+                                    </div>
+                                    
+                                    <div class="subsection">
+                                        <h4 class="subsection-title">الأضرار غير المباشرة:</h4>
+                                        <p>
+                                            بالإضافة إلى التغذية المباشرة، يمكن للأكاروسات أن تنقل مسببات الأمراض النباتية مثل الفطريات والبكتيريا والفيروسات، مما يفاقم الأضرار على النبات.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>أضرار على الإنسان والحيوان</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-body">
+                                    <p>
+                                        لا تقتصر أضرار الأكاروسات على المحاصيل فقط، بل يمكن أن تسبب مشاكل صحية للإنسان والحيوان.
+                                        فبعض أنواعها التي تصيب المواد المخزونة يمكن أن تسبب أمراضًا مرتبطة بالحساسية التنفسية والجلدية للعاملين في هذا المجال.
+                                    </p>
+                                    <p>
+                                        وهذا يوسع نطاق الخطر من مجرد خسارة اقتصادية إلى مسألة تتعلق بالصحة والسلامة المهنية.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>أضرار على المواد المخزونة</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-body">
+                                    <p>
+                                        تُعد الحبوب والمواد الغذائية المخزونة عرضة للإصابة بأكثر من 100 نوع من الأكاروسات.
+                                        تسبب هذه الآفات فقدانًا كبيرًا في وزن الحبوب، وانخفاضًا معنويًا في قيمتها الغذائية، وتراجعًا ملحوظًا في نسبة الإنبات.
+                                    </p>
+                                    <p>
+                                        كما تقوم بتلويث المواد المخزونة ببقاياها وأجزاء جسمها، مما يجعلها غير صالحة للاستهلاك ويقلل من قيمتها التجارية.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- طرق مكافحة الأكاروسات -->
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-shield-alt"></i> طرق مكافحة الأكاروسات
+                    </h3>
+                    
+                    <p>
+                        تتضمن المكافحة الفعالة للأكاروسات مزيجاً من الأساليب المتاحة ضمن استراتيجية الإدارة المتكاملة للآفات:
+                    </p>
+                    
+                    <!-- الأكورديون -->
+                    <div class="accordion">
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>المكافحة الوقائية والزراعية</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-body">
+                                    <ul class="custom-list">
+                                        <li><strong>تجهيز الأرض:</strong> يساعد الحرث العميق للتربة وتعريضها للشمس على التخلص من الأكاروسات الضارة.</li>
+                                        <li><strong>الري والتسميد:</strong> يجب تنظيم عملية الري وتجنب الإفراط فيها، حيث إن زيادة الرطوبة تزيد من الإصابة بالآفات.
+                                        كما ينصح بالاعتدال في استخدام الأسمدة النيتروجينية التي تشجع على نمو خضري غض يكون جاذبًا للأكاروسات.</li>
+                                        <li><strong>الدورة الزراعية والأصناف المقاومة:</strong> إن زراعة الأصناف النباتية المقاومة وراثياً للأكاروسات يعد من الطرق الفعالة لتقليل الضرر.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>المكافحة الحيوية</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-body">
+                                    <p>
+                                        تعتمد هذه الطريقة على استخدام الكائنات الحية أو منتجاتها لمكافحة الآفات.
+                                        يمكن استخدام أنواع من الأكاروسات المفترسة، مثل Amblyseius californicus، التي تتغذى على الأكاروسات الضارة.
+                                    </p>
+                                    <p>
+                                        تتميز المكافحة الحيوية بكونها اقتصادية ومستدامة، حيث يمكن للعدو الحيوي أن يتكاثر ويبقى في الحقل لفترة طويلة.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>المكافحة الكيميائية</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-body">
+                                    <p>
+                                        يُعتبر هذا الخيار أداة ضرورية في حالة الإصابات الشديدة.
+                                        يجب أن يكون الاختيار مدروسًا ومستندًا إلى خصائص المبيد، لضمان الفعالية وتقليل الآثار السلبية.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- تصنيف المبيدات الأكاروسية -->
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-list-ul"></i> تصنيف المبيدات الأكاروسية
+                    </h3>
+                    
+                    <p>
+                        يمكن تقسيم المبيدات الأكاروسية إلى عدة مجموعات بناءً على خصائصها الكيميائية وآلية عملها، مما يساعد المهندس الزراعي على اختيار المبيد الأنسب للحالة في الحقل.
+                    </p>
+                    
+                    <!-- الأكورديون -->
+                    <div class="accordion">
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>المبيدات الأكاروسية والحشرية</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-body">
+                                    <div class="interactive-card">
+                                        <div class="card-title">
+                                            <i class="fas fa-flask"></i> الملاثيون
+                                        </div>
+                                        <div class="card-content">
+                                            <p>
+                                                يُعد من المبيدات الفسفورية العضوية واسعة الاستخدام، حيث يكافح مجموعة كبيرة من الحشرات إضافة إلى الحلم.
+                                                يتميز بانخفاض سميته للثدييات مقارنة بالحشرات.
+                                            </p>
+                                            <p>
+                                                يعمل عن طريق تأثيره على الجهاز العصبي للآفة، حيث يثبط إنزيم الكولين إستراز، مما يؤدي إلى الشلل والموت.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="interactive-card">
+                                        <div class="card-title">
+                                            <i class="fas fa-flask"></i> الأبامكتين
+                                        </div>
+                                        <div class="card-content">
+                                            <p>
+                                                مبيد حشري وأكاروسي يعمل بالملامسة وعن طريق المعدة.
+                                                يتميز بفاعليته العالية ضد العنكبوت الأحمر وصانعات الأنفاق، كما أنه سريع الامتصاص في الأنسجة النباتية.
+                                            </p>
+                                            <p>
+                                                يُستخلص الأبامكتين من كائن حي دقيق يعيش في التربة.
+                                                يمكن خلطه مع معظم المبيدات الحشرية، ولكن يجب إجراء تجربة خلط صغيرة أولاً.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>المبيدات الأكاروسية والفطرية</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-body">
+                                    <p>
+                                        على الرغم من عدم وجود أمثلة مباشرة للمبيدات التي تجمع بين هذين التأثيرين في المراجع المتاحة، فإن الصناعة الكيميائية تتجه نحو إنتاج مركبات ذات تأثيرات مزدوجة.
+                                        من الأمثلة على هذا الاتجاه مبيد الفلوبيرام، والذي سيتم تفصيله في الجزء الخاص بمبيدات النيماتودا، حيث يعمل كمبيد فطري ومبيد للديدان الخيطية في آن واحد.
+                                    </p>
+                                    <p>
+                                        وهذا التطور يوضح رغبة الصناعة في تقديم حلول أكثر كفاءة واقتصادية للمزارعين.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>المبيدات الأكاروسية المتخصصة</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-body">
+                                    <div class="interactive-card">
+                                        <div class="card-title">
+                                            <i class="fas fa-flask"></i> دانيسرابا
+                                        </div>
+                                        <div class="card-content">
+                                            <p>
+                                                مبيد أكاروسي متخصص يحتوي على المادة الفعالة سيفلوميتوفين.
+                                                يعمل بالملامسة وله تأثير فعال على جميع أطوار الأكاروسات: البيض، واليرقات، والحوريات، والبالغات.
+                                            </p>
+                                            <p>
+                                                كما أنه يؤثر على خصوبة الإناث ويقلل من كمية البيض.
+                                                يعمل هذا المبيد عن طريق تثبيط سلسلة النقل الإلكتروني في الميتوكوندريا، مما يوقف مصدر الطاقة للآفة.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- الجدول -->
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>المبيد (الاسم العام)</th>
+                                <th>التركيب الكيميائي</th>
+                                <th>الصفات الفيزيائية</th>
+                                <th>السمية للثدييات</th>
+                                <th>مجال الاستخدام (الآفة)</th>
+                                <th>إمكانية الخلط</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>الملاثيون</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>LD50 منخفضة للبائن</td>
+                                <td>الحلم نباتي التغذية، حشرات المزرعة</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>ديميتون</td>
+                                <td>خليط من Demeton-S + Demeton-O</td>
+                                <td>جهازي</td>
+                                <td>-</td>
+                                <td>الحلم على أشجار الفاكهة والخضر</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>أبامكتين</td>
+                                <td>-</td>
+                                <td>سائل مركز قابل للاستحلاب</td>
+                                <td>-</td>
+                                <td>العنكبوت الأحمر وصانعات الأنفاق</td>
+                                <td>مع معظم المبيدات الحشرية</td>
+                            </tr>
+                            <tr>
+                                <td>مارجينتا</td>
+                                <td>سبيروميسيفين 23%، أبامكتين 1.14%</td>
+                                <td>مركز معلق، غير جهازي</td>
+                                <td>-</td>
+                                <td>الأكاروسات، الذبابة البيضاء، الحشرات القشرية</td>
+                                <td>مع معظم المبيدات الحشرية والفطرية</td>
+                            </tr>
+                            <tr>
+                                <td>دانيسرابا</td>
+                                <td>سيفلوميتوفين 20%</td>
+                                <td>مركز معلق</td>
+                                <td>-</td>
+                                <td>الأكاروسات بجميع أطوارها</td>
+                                <td>-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- الجزء الثاني: مبيدات الديدان الخيطية (النيماتودا) -->
+            <div class="content-card fade-in" id="nematicides">
+                <h2 class="chapter-title">
+                    <i class="fas fa-bacteria"></i> الجزء الثاني: مبيدات الديدان الخيطية (النيماتودا)
+                </h2>
+                
+                <p>
+                    تُعد الديدان الخيطية (النيماتودا) من الآفات الخفية التي تسبب خسائر اقتصادية فادحة تقدر بحوالي 12.3% من المحاصيل على المستوى العالمي.
+                    وتكمن خطورتها في أن معظم أضرارها تكون تحت سطح التربة، مما يجعل تشخيصها صعبًا وغالبًا ما تُخلط أعراضها بأعراض نقص العناصر الغذائية أو الأمراض الفطرية.
+                </p>
+                
+                <!-- طرق مكافحة الديدان الخيطية -->
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-shield-alt"></i> طرق مكافحة الديدان الخيطية
+                    </h3>
+                    
+                    <p>
+                        تتطلب مكافحة النيماتودا نهجًا متكاملاً يجمع بين عدة طرق لتقليل أعدادها في التربة.
+                    </p>
+                    
+                    <!-- الأكورديون -->
+                    <div class="accordion">
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>المكافحة الزراعية</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-body">
+                                    <ul class="custom-list">
+                                        <li><strong>الدورة الزراعية:</strong> تُعد من أهم الوسائل للحد من أعداد النيماتودا.
+                                        يتم زراعة محاصيل غير مضيفة للآفة أو محاصيل مثبطة لها، مثل القطيفة.</li>
+                                        <li><strong>النظافة الحقلية:</strong> التخلص من الحشائش وبقايا المحاصيل المصابة يقلل من مصدر التغذية للنيماتودا ويمنع انتشارها.</li>
+                                        <li><strong>تطهير الأدوات:</strong> يجب تطهير الأدوات والمعدات الزراعية بين الحقول لمنع انتقال النيماتودا من حقل لآخر.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>المكافحة الحيوية</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-body">
+                                    <p>
+                                        تتضمن استخدام كائنات حية نافعة لمكافحة النيماتودا.
+                                        من أبرز الأمثلة استخدام "الديدان الخيطية المفيدة" (EPNs)، مثل أنواع من الجنسين Steinernema و Heterorhabditis.
+                                    </p>
+                                    <p>
+                                        تتميز هذه الديدان بأنها آمنة تمامًا للإنسان والحيوان والبيئة، وتستهدف فقط الآفات الحشرية واليرقات الموجودة في التربة.
+                                        وتعمل هذه الديدان بشكل تكافلي مع بكتيريا خاصة تطلقها داخل جسم الحشرة لقتلها.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>المكافحة الفيزيائية</span>
+                                <i class="fas fa-chevron-down accordion-icon"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="accordion-body">
+                                    <div class="interactive-card">
+                                        <div class="card-title">
+                                            <i class="fas fa-sun"></i> التشميس الشمسي للتربة
+                                        </div>
+                                        <div class="card-content">
+                                            <p>
+                                                هي طريقة فعالة وغير كيميائية لتقليل أعداد النيماتودا ومسببات الأمراض الأخرى في التربة.
+                                                يتم ذلك عن طريق تغطية التربة بالبلاستيك الأسود أو الشفاف لفترة طويلة خلال فصل الصيف، مما يؤدي إلى رفع درجة حرارة التربة وقتل الآفات.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- تقسيم مبيدات الديدان الخيطية -->
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-list-ul"></i> تقسيم مبيدات الديدان الخيطية
+                    </h3>
+                    
+                    <p>
+                        تُصنف مبيدات النيماتودا حسب طريقة تأثيرها على الآفة إلى:
+                    </p>
+                    
+                    <ul class="custom-list">
+                        <li><strong>مبيدات ملامسة (Contact Nematicides):</strong> تقتل الآفة عند ملامستها بشكل مباشر.</li>
+                        <li><strong>مبيدات جهازية (Systemic Nematicides):</strong> تمتصها الجذور أو الأوراق وتنتقل داخل أنسجة النبات، مما يسمح لها بمكافحة الآفة التي تتغذى على الأجزاء الداخلية للنبات.</li>
+                        <li><strong>مبيدات مدخنة (Fumigant Nematicides):</strong> هي مواد سريعة التطاير تُحقن في التربة فتتحول إلى غازات سامة تنتشر في الفراغات الهوائية للتربة لقتل الآفة.</li>
+                    </ul>
+                    
+                    <!-- أهم المجموعات الكيميائية للمبيدات النيماتودية -->
+                    <div class="subsection">
+                        <h4 class="subsection-title">أهم المجموعات الكيميائية للمبيدات النيماتودية</h4>
+                        
+                        <p>
+                            تطورت المجموعات الكيميائية لمبيدات النيماتودا على مدار التاريخ، من المركبات شديدة السمية إلى بدائل أكثر استدامة.
+                        </p>
+                        
+                        <!-- الأكورديون -->
+                        <div class="accordion">
+                            <div class="accordion-item">
+                                <div class="accordion-header" onclick="toggleAccordion(this)">
+                                    <span>مجموعة الكارباميت</span>
+                                    <i class="fas fa-chevron-down accordion-icon"></i>
+                                </div>
+                                <div class="accordion-content">
+                                    <div class="accordion-body">
+                                        <div class="interactive-card">
+                                            <div class="card-title">
+                                                <i class="fas fa-flask"></i> الأوكساميل
+                                            </div>
+                                            <div class="card-content">
+                                                <p>
+                                                    مبيد جهازي وتلامسي فعال ضد النيماتودا والحشرات.
+                                                    يتم امتصاصه عبر الأوراق والجذور، مما يوفر حماية شاملة للنبات.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <div class="accordion-header" onclick="toggleAccordion(this)">
+                                    <span>مجموعة الفوسفور العضوية</span>
+                                    <i class="fas fa-chevron-down accordion-icon"></i>
+                                </div>
+                                <div class="accordion-content">
+                                    <div class="accordion-body">
+                                        <div class="interactive-card">
+                                            <div class="card-title">
+                                                <i class="fas fa-flask"></i> الفوسثيازات
+                                            </div>
+                                            <div class="card-content">
+                                                <p>
+                                                    مبيد نيماتودي جهازي يعمل على الجهاز العصبي للآفة، ويوفر حماية مبكرة وممتدة للمحصول.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="interactive-card">
+                                            <div class="card-title">
+                                                <i class="fas fa-flask"></i> الإيثوبروفوس
+                                            </div>
+                                            <div class="card-content">
+                                                <p>
+                                                    مبيد فسفوري عضوي غير جهازي يعمل بالملامسة ويستخدم قبل الزراعة لمكافحة أنواع وأجناس متعددة من النيماتودا وحشرات التربة.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <div class="accordion-header" onclick="toggleAccordion(this)">
+                                    <span>مجموعة الهيدروكربونات المهلجنة</span>
+                                    <i class="fas fa-chevron-down accordion-icon"></i>
+                                </div>
+                                <div class="accordion-content">
+                                    <div class="accordion-body">
+                                        <p>
+                                            تُعد هذه المجموعة من أوائل المبيدات المدخنة التي تم استخدامها على نطاق واسع.
+                                            من أمثلتها بروميد الميثيل و2،1-ثاني كلوريد البروبان.
+                                        </p>
+                                        <p>
+                                            كانت هذه المركبات شديدة السمية وغير متخصصة، حيث تقضي على جميع الكائنات الحية في التربة.
+                                            وبسبب تأثيراتها البيئية الخطيرة، تم حظر معظمها عالميًا.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <div class="accordion-header" onclick="toggleAccordion(this)">
+                                    <span>مجموعة Isothiocyanate (المركبات الأيزوثيوسياناتية)</span>
+                                    <i class="fas fa-chevron-down accordion-icon"></i>
+                                </div>
+                                <div class="accordion-content">
+                                    <div class="accordion-body">
+                                        <p>
+                                            تُمثل هذه المجموعة بديلاً مستدامًا وفعالاً للمركبات المدخنة المحظورة.
+                                            هي مركبات طبيعية متطايرة تستخرج من بعض النباتات مثل الخردل والفجل.
+                                        </p>
+                                        <p>
+                                            تعمل كمبيدات نيماتودية ومدخنة للتربة، وتساهم في تحسين خواص التربة وتوفر فوائد بيئية إضافية.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <div class="accordion-header" onclick="toggleAccordion(this)">
+                                    <span>مبيدات حديثة</span>
+                                    <i class="fas fa-chevron-down accordion-icon"></i>
+                                </div>
+                                <div class="accordion-content">
+                                    <div class="accordion-body">
+                                        <div class="interactive-card">
+                                            <div class="card-title">
+                                                <i class="fas fa-flask"></i> الفلوربيرام
+                                            </div>
+                                            <div class="card-content">
+                                                <p>
+                                                    مثبط سكسينات ديهيدروجينيز (SDHI)، جهازي.
+                                                    يعمل كمبيد فطري ومبيد للديدان الخيطية في آن واحد.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- الجدول -->
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>المبيد (الاسم العام)</th>
+                                <th>المجموعة الكيميائية</th>
+                                <th>الصفات الفيزيائية</th>
+                                <th>السمية للثدييات</th>
+                                <th>مجال الاستخدام (الآفة)</th>
+                                <th>إمكانية الخلط</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>الأوكساميل</td>
+                                <td>كارباميت</td>
+                                <td>جهازي وتلامسي</td>
+                                <td>-</td>
+                                <td>النيماتودا، الحشرات القارضة والماصة، السوس</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>الفوسثيازات</td>
+                                <td>الفوسفور العضوية</td>
+                                <td>جهازي</td>
+                                <td>قليل السمية الحادة</td>
+                                <td>نيماتودا الجذور، وحشرات التربة</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>الإيثوبروفوس</td>
+                                <td>الفوسفور العضوية</td>
+                                <td>غير جهازي بالملامسة</td>
+                                <td>-</td>
+                                <td>النيماتودا المتطفلة وحشرات التربة</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>الفلوربيرام</td>
+                                <td>مثبط سكسينات ديهيدروجينيز (SDHI)</td>
+                                <td>جهازي</td>
+                                <td>-</td>
+                                <td>النيماتودا العقدية الكيسية والآفة، مسببات الأمراض الفطرية</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>المركبات الأيزوثيوسياناتية</td>
+                                <td>-</td>
+                                <td>مدخنة طبيعية</td>
+                                <td>-</td>
+                                <td>النيماتودا العقدية الجذرية، الفطريات</td>
+                                <td>-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- خاتمة: قواعد ذهبية للمهندس الزراعي في الحقل -->
+            <div class="content-card fade-in" id="golden-rules">
+                <h2 class="chapter-title">
+                    <i class="fas fa-gavel"></i> خاتمة: قواعد ذهبية للمهندس الزراعي في الحقل
+                </h2>
+                
+                <p>
+                    إن دور المهندس الزراعي يتجاوز مجرد استخدام المبيدات إلى إدارة نظام زراعي مستدام.
+                    ولتحقيق ذلك، يُنصح باتباع القواعد الذهبية التالية:
+                </p>
+                
+                <!-- البطاقات التفاعلية -->
+                <div class="interactive-card">
+                    <div class="card-title">
+                        <i class="fas fa-search"></i> المراقبة والتشخيص الدقيق
+                    </div>
+                    <div class="card-content">
+                        <p>
+                            قبل أي تدخل كيميائي، يجب على المهندس الزراعي فحص الحقل بشكل دوري وتشخيص الآفة بدقة، خاصة الآفات الخفية مثل النيماتودا.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="interactive-card">
+                    <div class="card-title">
+                        <i class="fas fa-shield-alt"></i> الوقاية أولاً
+                    </div>
+                    <div class="card-content">
+                        <p>
+                            تبني الممارسات الزراعية السليمة مثل الدورة الزراعية، ونظافة الحقل، وتنظيم الري، وتطهير الأدوات، حيث إن هذه الإجراءات تقلل من الحاجة إلى المكافحة الكيميائية.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="interactive-card">
+                    <div class="card-title">
+                        <i class="fas fa-leaf"></i> تفضيل الأساليب الحيوية والفيزيائية
+                    </div>
+                    <div class="card-content">
+                        <p>
+                            كلما أمكن، يجب اللجوء إلى المكافحة الحيوية باستخدام الأعداء الطبيعية مثل الديدان الخيطية المفيدة أو الأكاروسات المفترسة.
+                            كما يمكن استخدام الأساليب الفيزيائية مثل التشميس الشمسي للتربة.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="interactive-card">
+                    <div class="card-title">
+                        <i class="fas fa-flask"></i> التدخل الكيميائي بحكمة
+                    </div>
+                    <div class="card-content">
+                        <p>
+                            عند الضرورة القصوى، يجب اختيار المبيد الأكثر تخصصًا وفعالية للآفة المستهدفة، مع الأخذ في الاعتبار خصائصه الكيميائية والفيزيائية.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="interactive-card">
+                    <div class="card-title">
+                        <i class="fas fa-user-shield"></i> الالتزام الصارم بالسلامة
+                    </div>
+                    <div class="card-content">
+                        <p>
+                            يجب دائمًا ارتداء معدات الحماية الشخصية (PPE) واتباع جميع التعليمات المكتوبة على ملصق المبيد.
+                            كما ينبغي تجنب خلط المبيدات إلا بعد التأكد من قابليتها للخلط، مع الانتباه لعدم خلط المبيدات الفسفورية مع المركبات النحاسية أو الكبريت.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="practical-value">
+                    <div class="practical-value-title">
+                        <i class="fas fa-lightbulb"></i> خلاصة القول
+                    </div>
+                    <p>
+                        إن تطبيق هذه المبادئ يُمكّن المهندس الزراعي من حماية المحاصيل وزيادة الإنتاجية، مع الحفاظ على سلامة التربة والبيئة والصحة العامة،
+                        مما يضمن استدامة القطاع الزراعي على المدى الطويل.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- صفحة الاختبار -->
+        <div id="quiz-page" class="content-page">
+            <div class="content-card fade-in">
+                <h2>اختبار مبيدات الأكاروسية ومبيدات الديدان الخيطية</h2>
+                <p style="margin: 20px 0; line-height: 1.8; font-size: 1.1rem;">
+                    اختبر معرفتك في مبيدات الأكاروسية ومبيدات الديدان الخيطية من خلال هذا الاختبار الاحترافي المكون من 20 سؤالاً متعدد الخيارات.
+                </p>
+                <div style="background: var(--light-bg); padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h3 style="color: var(--primary-color); margin-bottom: 10px;">معلومات الاختبار:</h3>
+                    <ul class="custom-list">
+                        <li>عدد الأسئلة: 20 سؤال</li>
+                        <li>نوع الأسئلة: اختيار من متعدد</li>
+                        <li>مدة الاختبار: 5 دقائق</li>
+                        <li>يجب الإجابة على جميع الأسئلة</li>
+                    </ul>
+                </div>
+                <button class="start-btn" onclick="startQuiz()">
+                    <i class="fas fa-play"></i> بدء الاختبار
+                </button>
+            </div>
+            
+            <div id="quiz-container" class="quiz-container content-card" style="display: none;">
+                <div class="quiz-header">
+                    <div class="timer">
+                        <i class="fas fa-clock"></i>
+                        <span id="timer">05:00</span>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress" id="progress"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                            <span>السؤال <span id="current-question">1</span> من 20</span>
+                            <span id="progress-percentage">5%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="question-container">
+                    <div class="question" id="question-text"></div>
+                    <div class="options" id="options-container"></div>
+                </div>
+                
+                <div class="quiz-navigation">
+                    <button class="nav-btn" id="prev-btn" onclick="previousQuestion()" disabled>
+                        <i class="fas fa-chevron-right"></i> السابق
+                    </button>
+                    <button class="nav-btn" id="next-btn" onclick="nextQuestion()">
+                        التالي <i class="fas fa-chevron-left"></i>
+                    </button>
+                </div>
+                
+                <button class="nav-btn submit-btn" id="submit-btn" onclick="submitQuiz()" style="display: none;">
+                    <i class="fas fa-paper-plane"></i> تسليم الاختبار
+                </button>
+            </div>
+            
+            <div id="results-container" class="results-container content-card" style="display: none;">
+                <div class="results-header">
+                    <h2 class="results-title">نتيجة الاختبار</h2>
+                    <div class="score" id="score"></div>
+                    <p id="score-message"></p>
+                </div>
+                
+                <div class="results-details">
+                    <div class="result-item">
+                        <div class="result-value correct" id="correct-count">0</div>
+                        <div class="result-label">إجابات صحيحة</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-value incorrect" id="incorrect-count">0</div>
+                        <div class="result-label">إجابات خاطئة</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-value" id="percentage">0%</div>
+                        <div class="result-label">النسبة المئوية</div>
+                    </div>
+                </div>
+                
+                <div class="review-container">
+                    <h3 class="review-title">مراجعة الإجابات</h3>
+                    <div id="review-items"></div>
+                </div>
+                
+                <button class="nav-btn restart-btn" onclick="restartQuiz()">
+                    <i class="fas fa-redo"></i> إعادة الاختبار
+                </button>
+            </div>
+        </div>
+        
+        <!-- زر التمرير للأعلى -->
+        <div class="scroll-top" id="scroll-top" onclick="scrollToTop()">
+            <i class="fas fa-arrow-up"></i>
+        </div>
+    </div>
+
+    <script>
+        // بيانات الأسئلة
+        const questions = [
+            {
+                question: "ما هو الهدف الأساسي للإدارة المتكاملة للآفات (IPM)؟",
+                options: [
+                    "القضاء التام على جميع الآفات",
+                    "جمع بين مختلف استراتيجيات المكافحة لاتخاذ قرارات مدروسة ومسؤولة",
+                    "استخدام المبيدات الكيميائية فقط",
+                    "زيادة أعداد الحشرات النافعة فقط"
+                ],
+                correctAnswer: 1,
+                explanation: "تهدف الإدارة المتكاملة للآفات (IPM) إلى جمع بين مختلف استراتيجيات المكافحة، بما في ذلك الأساليب الوقائية، والزراعية، والحيوية، والكيميائية، مما يتيح للمهندس الزراعي اتخاذ قرارات مدروسة ومسؤولة."
+            },
+            {
+                question: "ما هي الأكاروسات؟",
+                options: [
+                    "آفات زراعية تنتمي إلى مفصليات الأرجل",
+                    "نوع من الفطريات",
+                    "حشرات نافعة",
+                    "نوع من البكتيريا"
+                ],
+                correctAnswer: 0,
+                explanation: "تُعرف الأكاروسات بأنها آفات زراعية خطيرة تنتمي إلى مفصليات الأرجل، وعلى الرغم من صغر حجمها، فإنها تسبب أضراراً اقتصادية كبيرة."
+            },
+            {
+                question: "كيف تسبب الأكاروسات الأضرار المباشرة للنباتات؟",
+                options: [
+                    "عن طريق امتصاص العناصر الغذائية من الجذور",
+                    "عن طريق ثقب أنسجة الأوراق والسيقان والتغذية على عصارة النبات",
+                    "عن طريق نقل الأمراض فقط",
+                    "عن طريق إفراز مواد سامة في التربة"
+                ],
+                correctAnswer: 1,
+                explanation: "تتغذى الأكاروسات على عصارة النبات عن طريق ثقب أنسجة الأوراق والسيقان، مما يسبب ظهور بقع صفراء أو برونزية على الأوراق."
+            },
+            {
+                question: "ما هو عدد أنواع الأكاروسات التي تصيب الحبوب المخزونة؟",
+                options: [
+                    "أقل من 10 أنواع",
+                    "حوالي 50 نوعاً",
+                    "أكثر من 100 نوع",
+                    "حوالي 1000 نوع"
+                ],
+                correctAnswer: 2,
+                explanation: "تُعد الحبوب والمواد الغذائية المخزونة عرضة للإصابة بأكثر من 100 نوع من الأكاروسات."
+            },
+            {
+                question: "ما هي طريقة المكافحة الوقائية للأكاروسات التي تتضمن تعريض التربة للشمس؟",
+                options: [
+                    "الدورة الزراعية",
+                    "تجهيز الأرض",
+                    "الري والتسميد",
+                    "المكافحة الحيوية"
+                ],
+                correctAnswer: 1,
+                explanation: "تجهيز الأرض عن طريق الحرث العميق للتربة وتعريضها للشمس يساعد على التخلص من الأكاروسات الضارة."
+            },
+            {
+                question: "ما هو مثال على الأكاروسات المفترسة المستخدمة في المكافحة الحيوية؟",
+                options: [
+                    "Amblyseius californicus",
+                    "Tetranychus urticae",
+                    "Steinernema",
+                    "Heterorhabditis"
+                ],
+                correctAnswer: 0,
+                explanation: "يمكن استخدام أنواع من الأكاروسات المفترسة، مثل Amblyseius californicus، التي تتغذى على الأكاروسات الضارة في المكافحة الحيوية."
+            },
+            {
+                question: "كيف يعمل مبيد الملاثيون؟",
+                options: [
+                    "يؤثر على قنوات الصوديوم العصبية",
+                    "يثبط إنزيم الكولين إستراز في الجهاز العصبي",
+                    "يمنع تكوين الكيتين",
+                    "يحاكي النيكوتين"
+                ],
+                correctAnswer: 1,
+                explanation: "يعمل الملاثيون عن طريق تأثيره على الجهاز العصبي للآفة، حيث يثبط إنزيم الكولين إستراز، مما يؤدي إلى الشلل والموت."
+            },
+            {
+                question: "ما هي خاصية مبيد الأبامكتين؟",
+                options: [
+                    "مبيد مدخن للتربة",
+                    "مبيد جهازي وتلامسي فعال ضد العنكبوت الأحمر وصانعات الأنفاق",
+                    "مبيد فطري فقط",
+                    "مبيد نباتي فقط"
+                ],
+                correctAnswer: 1,
+                explanation: "الأبامكتين مبيد حشري وأكاروسي يعمل بالملامسة وعن طريق المعدة، ويتميز بفاعليته العالية ضد العنكبوت الأحمر وصانعات الأنفاق."
+            },
+            {
+                question: "ما هي المادة الفعالة في مبيد دانيسرابا؟",
+                options: [
+                    "سبيروميسيفين",
+                    "سيفلوميتوفين",
+                    "أبامكتين",
+                    "أوكساميل"
+                ],
+                correctAnswer: 1,
+                explanation: "دانيسرابا مبيد أكاروسي متخصص يحتوي على المادة الفعالة سيفلوميتوفين."
+            },
+            {
+                question: "كيف يعمل مبيد دانيسرابا؟",
+                options: [
+                    "يؤثر على الجهاز العصبي",
+                    "يؤثر على قنوات الصوديوم",
+                    "يثبط سلسلة النقل الإلكتروني في الميتوكوندريا",
+                    "يمنع تكوين الكيتين"
+                ],
+                correctAnswer: 2,
+                explanation: "يعمل مبيد دانيسرابا عن طريق تثبيط سلسلة النقل الإلكتروني في الميتوكوندريا، مما يوقف مصدر الطاقة للآفة."
+            },
+            {
+                question: "ما هي النسبة المئوية لخسائر المحاصيل العالمية بسبب الديدان الخيطية؟",
+                options: [
+                    "حوالي 5%",
+                    "حوالي 12.3%",
+                    "حوالي 25%",
+                    "حوالي 40%"
+                ],
+                correctAnswer: 1,
+                explanation: "تُعد الديدان الخيطية (النيماتودا) من الآفات الخفية التي تسبب خسائر اقتصادية فادحة تقدر بحوالي 12.3% من المحاصيل على المستوى العالمي."
+            },
+            {
+                question: "لماذا يعتبر تشخيص الإصابة بالنيماتودا صعباً؟",
+                options: [
+                    "لأنها كبيرة الحجم",
+                    "لأن أضرارها تكون تحت سطح التربة وتختلط بأعراض أخرى",
+                    "لأنها لا تسبب أي أضرار",
+                    "لأنها تهاجم النباتات من الأعلى فقط"
+                ],
+                correctAnswer: 1,
+                explanation: "تكمن خطورة الديدان الخيطية في أن معظم أضرارها تكون تحت سطح التربة، مما يجعل تشخيصها صعبًا وغالبًا ما تُخلط أعراضها بأعراض نقص العناصر الغذائية أو الأمراض الفطرية."
+            },
+            {
+                question: "ما هي طريقة المكافحة الزراعية للنيماتودا التي تتضمن زراعة محاصيل مثل القطيفة؟",
+                options: [
+                    "تطهير الأدوات",
+                    "النظافة الحقلية",
+                    "الدورة الزراعية",
+                    "التشميس الشمسي"
+                ],
+                correctAnswer: 2,
+                explanation: "تُعد الدورة الزراعية من أهم الوسائل للحد من أعداد النيماتودا، حيث يتم زراعة محاصيل غير مضيفة للآفة أو محاصيل مثبطة لها، مثل القطيفة."
+            },
+            {
+                question: "ما هي الديدان الخيطية المفيدة المستخدمة في المكافحة الحيوية؟",
+                options: [
+                    "Amblyseius californicus",
+                    "Tetranychus urticae",
+                    "الديدان الخيطية المفيدة (EPNs)، مثل Steinernema و Heterorhabditis",
+                    "الحشرات القشرية"
+                ],
+                correctAnswer: 2,
+                explanation: "تتضمن المكافحة الحيوية استخدام 'الديدان الخيطية المفيدة' (EPNs)، مثل أنواع من الجنسين Steinernema و Heterorhabditis."
+            },
+            {
+                question: "كيف تعمل الديدان الخيطية المفيدة في مكافحة الآفات؟",
+                options: [
+                    "تنتج مواد سامة للآفات",
+                    "تعمل بشكل تكافلي مع بكتيريا خاصة تطلقها داخل جسم الحشرة لقتلها",
+                    "تتغذى على جذور النباتات",
+                    "تنتشر في التربة كغازات سامة"
+                ],
+                correctAnswer: 1,
+                explanation: "تعمل الديدان الخيطية المفيدة بشكل تكافلي مع بكتيريا خاصة تطلقها داخل جسم الحشرة لقتلها."
+            },
+            {
+                question: "ما هي طريقة التشميس الشمسي للتربة؟",
+                options: [
+                    "رش التربة بالمبيدات",
+                    "تغطية التربة بالبلاستيك لرفع درجة حرارتها وقتل الآفات",
+                    "حرث التربة عميقاً",
+                    "إضافة الأسمدة للتربة"
+                ],
+                correctAnswer: 1,
+                explanation: "التشميس الشمسي للتربة هي طريقة فعالة وغير كيميائية لتقليل أعداد النيماتودا، حيث يتم تغطية التربة بالبلاستيك الأسود أو الشفاف لرفع درجة حرارتها وقتل الآفات."
+            },
+            {
+                question: "ما هي أنواع مبيدات النيماتودا حسب طريقة التأثير؟",
+                options: [
+                    "مبيدات ملامسة، جهازية، ومدخنة",
+                    "مبيدات حيوية وطبيعية فقط",
+                    "مبيدات كيميائية فقط",
+                    "مبيدات عضوية وغير عضوية"
+                ],
+                correctAnswer: 0,
+                explanation: "تُصنف مبيدات النيماتودا حسب طريقة تأثيرها على الآفة إلى: مبيدات ملامسة (تقتل الآفة عند ملامستها)، ومبيدات جهازية (تمتصها الجذور أو الأوراق)، ومبيدات مدخنة (تتحول إلى غازات سامة)."
+            },
+            {
+                question: "كيف يعمل مبيد الأوكساميل؟",
+                options: [
+                    "يؤثر على الجهاز العصبي",
+                    "يؤثر على قنوات الصوديوم",
+                    "يتم امتصاصه عبر الأوراق والجذور",
+                    "يمنع تكوين الكيتين"
+                ],
+                correctAnswer: 2,
+                explanation: "الأوكساميل مبيد جهازي وتلامسي فعال ضد النيماتودا والحشرات، يتم امتصاصه عبر الأوراق والجذور، مما يوفر حماية شاملة للنبات."
+            },
+            {
+                question: "ما هي مجموعة المبيدات التي تم حظر معظمها عالمياًا بسبب تأثيراتها البيئية الخطيرة؟",
+                options: [
+                    "مجموعة الكارباميت",
+                    "مجموعة الفوسفور العضوية",
+                    "مجموعة الهيدروكربونات المهلجنة",
+                    "مجموعة Isothiocyanate"
+                ],
+                correctAnswer: 2,
+                explanation: "مجموعة الهيدروكربونات المهلجنة تضم مبيدات مثل بروميد الميثيل و2،1-ثاني كلوريد البروبان التي كانت شديدة السمية وغير متخصصة، وبسبب تأثيراتها البيئية الخطيرة، تم حظر معظمها عالميًا."
+            },
+            {
+                question: "ما هي المركبات الأيزوثيوسياناتية؟",
+                options: [
+                    "مبيدات كيميائية صناعية",
+                    "مركبات طبيعية متطايرة تستخرج من بعض النباتات مثل الخردل والفجل",
+                    "مبيدات حيوية فقط",
+                    "مبيدات عضوية فقط"
+                ],
+                correctAnswer: 1,
+                explanation: "المركبات الأيزوثيوسياناتية هي مركبات طبيعية متطايرة تستخرج من بعض النباتات مثل الخردل والفجل، وتعمل كمبيدات نيماتودية ومدخنة للتربة."
+            },
+            {
+                question: "ما هو مبيد الفلوربيرام؟",
+                options: [
+                    "مبيد أكاروسي فقط",
+                    "مبيد نيماتودي فقط",
+                    "مبيد فطري ومبيد للديدان الخيطية في آن واحد",
+                    "مبيد حشري فقط"
+                ],
+                correctAnswer: 2,
+                explanation: "الفلوبيرام هو مثبط سكسينات ديهيدروجينيز (SDHI)، يعمل كمبيد فطري ومبيد للديدان الخيطية في آن واحد."
+            },
+            {
+                question: "ما هي القاعدة الذهبية للمهندس الزراعي عند خلط المبيدات؟",
+                options: [
+                    "خلط جميع المبيدات مع بعضها",
+                    "تجنب خلط المبيدات إلا بعد التأكد من قابليتها للخلط",
+                    "خلط المبيدات الفسفورية مع المركبات النحاسية أو الكبريت",
+                    "زيادة جرعات المبيدات عند الخلط"
+                ],
+                correctAnswer: 1,
+                explanation: "يجب تجنب خلط المبيدات إلا بعد التأكد من قابليتها للخلط، مع الانتباه لعدم خلط المبيدات الفسفورية مع المركبات النحاسية أو الكبريت."
+            }
+        ];
+        
+        // متغيرات الحالة
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let timer;
+        let timeRemaining = 300; // 5 دقائق بالثواني
+        
+        // إعداد الخلفية ثلاثية الأبعاد
+        function init3DBackground() {
+            const canvas = document.getElementById('bg-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0xf5f9f5, 1);
+            
+            // إنشاء أوراق شجر عائمة
+            const leaves = [];
+            const leafGeometry = new THREE.SphereGeometry(0.5, 6, 6);
+            
+            for (let i = 0; i < 50; i++) {
+                const leafMaterial = new THREE.MeshBasicMaterial({
+                    color: new THREE.Color(Math.random() * 0.2 + 0.4, Math.random() * 0.4 + 0.5, 0.2),
+                    transparent: true,
+                    opacity: Math.random() * 0.5 + 0.3
+                });
+                
+                const leaf = new THREE.Mesh(leafGeometry, leafMaterial);
+                leaf.position.x = Math.random() * 100 - 50;
+                leaf.position.y = Math.random() * 100 - 50;
+                leaf.position.z = Math.random() * 30 - 15;
+                
+                leaf.rotation.x = Math.random() * Math.PI;
+                leaf.rotation.y = Math.random() * Math.PI;
+                
+                leaf.userData = {
+                    rotationSpeed: Math.random() * 0.01 + 0.005,
+                    floatSpeed: Math.random() * 0.01 + 0.005,
+                    floatRange: Math.random() * 2 + 1
+                };
+                
+                leaves.push(leaf);
+                scene.add(leaf);
+            }
+            
+            camera.position.z = 30;
+            
+            // حركة الأوراق
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                leaves.forEach(leaf => {
+                    leaf.rotation.x += leaf.userData.rotationSpeed;
+                    leaf.rotation.y += leaf.userData.rotationSpeed;
+                    leaf.position.y += Math.sin(Date.now() * leaf.userData.floatSpeed) * 0.01;
+                });
+                
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            // التعامل مع تغيير حجم الشاشة
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+        
+        // عرض الصفحة المحددة
+        function showPage(pageId) {
+            // إخفاء جميع الصفحات
+            const pages = document.querySelectorAll('.content-page');
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // إزالة النشط من جميع أزرار التنقل
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // عرض الصفحة المحددة
+            document.getElementById(`${pageId}-page`).classList.add('active');
+            
+            // تفعيل زر التنقل المحدد
+            event.target.classList.add('active');
+            
+            // التمرير إلى الأعلى
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // إذا كانت صفحة المحتوى، قم بتهيئة الرسم البياني
+            if (pageId === 'home') {
+                initPestsChart();
+            }
+        }
+        
+        // عرض قسم معين في صفحة المحتوى
+        function showSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            section.scrollIntoView({ behavior: 'smooth' });
+            
+            // إضافة تأثير تمييز للقسم
+            section.style.transition = 'all 0.5s ease';
+            section.style.transform = 'scale(1.02)';
+            section.style.boxShadow = '0 15px 30px rgba(0, 0, 0, 0.2)';
+            
+            setTimeout(() => {
+                section.style.transform = 'scale(1)';
+                section.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
+            }, 1000);
+        }
+        
+        // تبديل الأكورديون
+        function toggleAccordion(header) {
+            const item = header.parentElement;
+            const content = item.querySelector('.accordion-content');
+            const icon = header.querySelector('.accordion-icon');
+            
+            // إغلاق جميع العناصر الأخرى
+            const allItems = document.querySelectorAll('.accordion-item');
+            allItems.forEach(accItem => {
+                if (accItem !== item) {
+                    accItem.classList.remove('active');
+                    accItem.querySelector('.accordion-content').style.maxHeight = '0';
+                }
+            });
+            
+            // تبديل العنصر الحالي
+            item.classList.toggle('active');
+            
+            if (item.classList.contains('active')) {
+                content.style.maxHeight = content.scrollHeight + 'px';
+            } else {
+                content.style.maxHeight = '0';
+            }
+        }
+        
+        // تهيئة رسم بياني للآفات
+        function initPestsChart() {
+            const ctx = document.getElementById('pestsChart');
+            if (!ctx) return;
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['الأكاروسات', 'الديدان الخيطية', 'الحشرات الأخرى', 'الفطريات', 'الأعشاب الضارة'],
+                    datasets: [{
+                        label: 'نسبة الخسائر في المحاصيل (%)',
+                        data: [15, 12.3, 20, 18, 25],
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'نسبة الخسائر في المحاصيل بسبب الآفات المختلفة',
+                            font: {
+                                size: 16,
+                                family: "'Tajawal', sans-serif"
+                            }
+                        },
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 30,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // بدء الاختبار
+        function startQuiz() {
+            // إخفاء معلومات الاختبار وعرض حاوية الاختبار
+            document.querySelector('#quiz-page > .content-card').style.display = 'none';
+            document.getElementById('quiz-container').style.display = 'block';
+            
+            // تهيئة إجابات المستخدم
+            userAnswers = new Array(questions.length).fill(null);
+            
+            // عرض السؤال الأول
+            showQuestion();
+            
+            // بدء المؤقت
+            startTimer();
+        }
+        
+        // بدء المؤقت
+        function startTimer() {
+            updateTimerDisplay();
+            
+            timer = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timer);
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+        
+        // تحديث عرض المؤقت
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // عرض السؤال الحالي
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('current-question').textContent = currentQuestion + 1;
+            
+            // تحديث شريط التقدم
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = `${progress}%`;
+            document.getElementById('progress-percentage').textContent = `${Math.round(progress)}%`;
+            
+            // عرض الخيارات
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                if (userAnswers[currentQuestion] === index) {
+                    optionElement.classList.add('selected');
+                }
+                
+                optionElement.innerHTML = `
+                    <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                    <div>${option}</div>
+                `;
+                
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // تحديث أزرار التنقل
+            document.getElementById('prev-btn').disabled = currentQuestion === 0;
+            document.getElementById('next-btn').style.display = currentQuestion === questions.length - 1 ? 'none' : 'flex';
+            document.getElementById('submit-btn').style.display = currentQuestion === questions.length - 1 ? 'block' : 'none';
+        }
+        
+        // اختيار إجابة
+        function selectOption(index) {
+            userAnswers[currentQuestion] = index;
+            
+            // تحديث واجهة المستخدم
+            const options = document.querySelectorAll('.option');
+            options.forEach((option, i) => {
+                if (i === index) {
+                    option.classList.add('selected');
+                } else {
+                    option.classList.remove('selected');
+                }
+            });
+        }
+        
+        // الانتقال للسؤال التالي
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            }
+        }
+        
+        // العودة للسؤال السابق
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+        
+        // تسليم الاختبار
+        function submitQuiz() {
+            // التحقق من أن جميع الأسئلة تمت الإجابة عليها
+            if (userAnswers.includes(null)) {
+                Swal.fire({
+                    title: 'تنبيه',
+                    text: 'يجب الإجابة على جميع الأسئلة قبل تسليم الاختبار',
+                    icon: 'warning',
+                    confirmButtonText: 'موافق',
+                    confirmButtonColor: '#2e7d32'
+                });
+                return;
+            }
+            
+            // إيقاف المؤقت
+            clearInterval(timer);
+            
+            // حساب النتائج
+            let correctCount = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === questions[index].correctAnswer) {
+                    correctCount++;
+                }
+            });
+            
+            const incorrectCount = questions.length - correctCount;
+            const percentage = Math.round((correctCount / questions.length) * 100);
+            
+            // عرض صفحة النتائج
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('results-container').style.display = 'block';
+            
+            // عرض النتائج
+            const scoreElement = document.getElementById('score');
+            scoreElement.textContent = `${correctCount}/${questions.length}`;
+            scoreElement.className = percentage >= 60 ? 'score pass' : 'score fail';
+            
+            document.getElementById('score-message').textContent = 
+                percentage >= 60 ? 'تهانينا! لقد نجحت في الاختبار' : 'للأسف! لم تنجح في الاختبار، حاول مرة أخرى';
+            
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('incorrect-count').textContent = incorrectCount;
+            document.getElementById('percentage').textContent = `${percentage}%`;
+            
+            // عرض مراجعة الإجابات
+            const reviewContainer = document.getElementById('review-items');
+            reviewContainer.innerHTML = '';
+            
+            questions.forEach((question, index) => {
+                const isCorrect = userAnswers[index] === question.correctAnswer;
+                
+                const reviewItem = document.createElement('div');
+                reviewItem.className = 'review-item';
+                
+                let optionsHtml = '';
+                question.options.forEach((option, i) => {
+                    let optionClass = '';
+                    if (i === question.correctAnswer) {
+                        optionClass = 'correct-answer';
+                    } else if (i === userAnswers[index] && !isCorrect) {
+                        optionClass = 'user-answer';
+                    }
+                    
+                    optionsHtml += `
+                        <div class="review-option ${optionClass}">
+                            ${String.fromCharCode(65 + i)}. ${option}
+                        </div>
+                    `;
+                });
+                
+                reviewItem.innerHTML = `
+                    <div class="review-question">
+                        ${index + 1}. ${question.question}
+                    </div>
+                    <div class="review-options">
+                        ${optionsHtml}
+                    </div>
+                    <div class="review-explanation">
+                        <strong>الشرح:</strong> ${question.explanation}
+                    </div>
+                `;
+                
+                reviewContainer.appendChild(reviewItem);
+            });
+        }
+        
+        // إعادة الاختبار
+        function restartQuiz() {
+            // إعادة تعيين المتغيرات
+            currentQuestion = 0;
+            userAnswers = [];
+            timeRemaining = 300;
+            
+            // إخفاء صفحة النتائج وعرض معلومات الاختبار
+            document.getElementById('results-container').style.display = 'none';
+            document.querySelector('#quiz-page > .content-card').style.display = 'block';
+            document.getElementById('quiz-container').style.display = 'none';
+        }
+        
+        // التمرير إلى الأعلى
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // إظهار/إخفاء زر التمرير للأعلى
+        window.addEventListener('scroll', () => {
+            const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+            const scrollButton = document.getElementById('scroll-top');
+            
+            if (scrollTop > 300) {
+                scrollButton.classList.add('visible');
+            } else {
+                scrollButton.classList.remove('visible');
+            }
+        });
+        
+        // تهيئة الصفحة
+        window.onload = function() {
+            init3DBackground();
+            initPestsChart();
+        };
+    </script>
+</body>
+</html>
